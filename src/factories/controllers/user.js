@@ -2,6 +2,7 @@ import {
   CreateUserRepository,
   DeleteUserRepository,
   GetUserAllRepository,
+  GetUserBalanceRepository,
   GetUserByEmailRepository,
   GetUserByIdRepository,
   UpdateUserRepository,
@@ -10,6 +11,7 @@ import {
 import {
   CreateUserService,
   DeleteUserService,
+  GetUserBalanceService,
   GetUserByIdService,
   GetUsersAllService,
   UpdateUserService,
@@ -21,6 +23,7 @@ import {
   GetUsersAllController,
   UpdateUserController,
   DeleteUserController,
+  GetUserBalanceController,
 } from '../../controllers/index.js'
 
 export const makeCreateUserController = () => {
@@ -35,6 +38,14 @@ export const makeGetUserByIdController = () => {
   const repository = new GetUserByIdRepository()
   const service = new GetUserByIdService(repository)
   const controller = new GetUserByIdController(service)
+  return controller
+}
+
+export const makeGetUserBalanceController = () => {
+  const repository = new GetUserBalanceRepository()
+  const userIdRepository = new GetUserByIdRepository()
+  const service = new GetUserBalanceService(repository, userIdRepository)
+  const controller = new GetUserBalanceController(service)
   return controller
 }
 
