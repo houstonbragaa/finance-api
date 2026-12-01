@@ -3,6 +3,7 @@ import express from 'express'
 import {
   makeCreateUserController,
   makeDeleteUserController,
+  makeGetUserBalanceController,
   makeGetUserByIdController,
   makeGetUsersController,
   makeUpdateController,
@@ -27,6 +28,13 @@ app.post('/api/users', async (req, res) => {
 
 app.get('/api/users/:userId', async (req, res) => {
   const controller = makeGetUserByIdController()
+
+  const { statusCode, body } = await controller.execute(req)
+  res.status(statusCode).send(body)
+})
+
+app.get('/api/users/:userId/balance', async (req, res) => {
+  const controller = makeGetUserBalanceController()
 
   const { statusCode, body } = await controller.execute(req)
   res.status(statusCode).send(body)
