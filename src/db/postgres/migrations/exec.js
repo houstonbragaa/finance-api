@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { pool } from '../helper.js'
+import { pool } from '../helpers.js'
 import { fileURLToPath } from 'url'
 import path from 'path'
 import { readFileSync, readdirSync } from 'fs'
