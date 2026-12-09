@@ -1,4 +1,7 @@
 node_modules
-.postgres
+
+#docker compose
+.postgres_data
+
+#variáveis confidenciais
 .env
-planer.todo
