@@ -30,7 +30,7 @@ export const makeCreateUserController = () => {
   const emailRepository = new GetUserByEmailRepository()
   const repository = new CreateUserRepository()
   const service = new CreateUserService(repository, emailRepository)
-  const controller = new CreateUserController(service)
+  const controller = new CreateUserController(service, emailRepository)
   return controller
 }
 
