@@ -1,46 +1,45 @@
+import { ZodError } from 'zod'
 import { EmailAlreadyInUseError } from '../../errors/user.js'
-import { GetUserByEmailRepository } from '../../repositories/postgres/user/get-user-by-email.js'
+import { createUserSchema } from '../../schemas/index.js'
 
 import {
   internalServerError,
   successCreate,
-  checkEmailIsValid,
-  checkPasswordLength,
   emailIsAlreadyExistsMessage,
-  emailIsInvalidMessage,
-  passwordLengthMessage,
-  validadeRequiredFields,
-  requiredMissingFieldsMessage,
+  badRequest,
 } from '../helpers/index.js'
 
 export class CreateUserController {
-  constructor(CreateUserService) {
-    this.CreateUserService = CreateUserService
+  constructor(createUserService, getUserByEmailRepository) {
+    this.createUserService = createUserService
+    this.getUserByEmailRepository = getUserByEmailRepository
   }
 
   async execute(httpRequest) {
     try {
       const params = httpRequest.body
 
-      const fieldsList = ['first_name', 'last_name', 'email', 'password']
+      //zod
+      await createUserSchema.parseAsync(params)
+      //zod
 
-      const { ok, missingField } = validadeRequiredFields(params, fieldsList)
-      if (!ok) return requiredMissingFieldsMessage(missingField)
-
-      const emailIsValid = checkEmailIsValid(params.email)
-      if (!emailIsValid) return emailIsInvalidMessage()
-
-      const passwordIsValid = checkPasswordLength(params.password)
-      if (!passwordIsValid) return passwordLengthMessage()
-
-      const postgresEmail = new GetUserByEmailRepository()
-      const emailAlreadyExists = await postgresEmail.execute(params.email)
+      const emailAlreadyExists = await this.getUserByEmailRepository.execute(
+        params.email,
+      )
       if (emailAlreadyExists) return emailIsAlreadyExistsMessage(params.email)
 
       //chamar o service (use-case)
-      const createdUser = await this.CreateUserService.execute(params)
+      const createdUser = await this.createUserService.execute(params)
       return successCreate(createdUser)
     } catch (error) {
+      //zod
+      if (error instanceof ZodError) {
+        return badRequest({
+          errorMessage: error.issues[0].message,
+        })
+      }
+      //zod
+
       if (error instanceof EmailAlreadyInUseError) {
         return emailIsAlreadyExistsMessage()
       }
