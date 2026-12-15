@@ -34,3 +34,15 @@ export const createUserSchema = z.object({
       error: 'password need have more than 7 caracters',
     }),
 })
+
+export const updateUserSchema = z.strictObject(
+  createUserSchema.partial().shape,
+  {
+    error: (issue) => {
+      if (issue.code === 'unrecognized_keys') {
+        return 'Field Not Found'
+      }
+      return undefined
+    },
+  },
+)
