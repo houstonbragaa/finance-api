@@ -1,13 +1,11 @@
+import { ZodError } from 'zod'
 import { EmailAlreadyInUseError } from '../../errors/user.js'
+import { updateUserSchema } from '../../schemas/user.js'
 import {
-  checkEmailIsValid,
-  checkIdIsValid,
-  checkPasswordLength,
-  emailIsAlreadyExistsMessage,
-  emailIsInvalidMessage,
-  idIsIvalidMessage,
-  passwordLengthMessage,
   badRequest,
+  checkIdIsValid,
+  emailIsAlreadyExistsMessage,
+  idIsIvalidMessage,
   internalServerError,
   ok,
 } from '../helpers/index.js'
@@ -28,31 +26,16 @@ export class UpdateUserController {
         return idIsIvalidMessage()
       }
 
-      const allowedFields = ['first_name', 'last_name', 'email', 'password']
-      const someFieldsNotAllowed = Object.keys(params).some(
-        (field) => !allowedFields.includes(field),
-      )
-
-      if (someFieldsNotAllowed) {
-        return badRequest({ errorMessage: 'Field not found!' })
-      }
-
-      if (params.email) {
-        const emailIsValid = checkEmailIsValid(params.email)
-        if (!emailIsValid) return emailIsInvalidMessage()
-      }
-
-      if (params.password) {
-        const passwordIsValid = checkPasswordLength(params.password)
-        if (!passwordIsValid) {
-          return passwordLengthMessage()
-        }
-      }
+      await updateUserSchema.parseAsync(params)
 
       const updatedUser = await this.UpdateUserService.execute(userId, params)
 
       return ok(updatedUser)
     } catch (error) {
+      if (error instanceof ZodError) {
+        return badRequest({ errorMessage: error.issues[0].message })
+      }
+
       if (error instanceof EmailAlreadyInUseError) {
         return emailIsAlreadyExistsMessage()
       }
