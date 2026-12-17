@@ -3,7 +3,7 @@ import validator from 'validator'
 
 export const createTransactionSchema = z.object({
   user_id: z.uuid({
-    error: 'Id is invalid!',
+    error: 'id is invalid!',
   }),
   name: z
     .string({
@@ -17,8 +17,8 @@ export const createTransactionSchema = z.object({
     .number({
       error: 'amount is required',
     })
-    .min(1, {
-      error: 'Amount need have more than 0',
+    .positive({
+      error: 'the value need to be positive',
     })
     .refine((value) => {
       return validator.isCurrency(value.toFixed(2), {
@@ -27,8 +27,9 @@ export const createTransactionSchema = z.object({
         decimal_separator: '.',
       })
     }),
-  date: z.date({
-    error: (issue) => (issue.input === undefined ? 'Required' : 'Invalid date'),
+  date: z.iso.datetime({
+    error: 'date is not valid!',
+    offset: true,
   }),
   type: z.enum(['EARNING', 'EXPENSE', 'INVESTMENT'], {
     error: 'type need to be Earning, Expense or Investment',
