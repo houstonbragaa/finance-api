@@ -1,16 +1,10 @@
-import { internalServerError, successCreate } from '../helpers/http.js'
+import { ZodError } from 'zod'
+import { createTransactionSchema } from '../../schemas/index.js'
 import {
-  checkAmountIsValid,
-  checkRequiredTypeMessage,
-  checkTypeIsValid,
-  checkValidCurrencyMessage,
-} from '../helpers/transaction.js'
-import {
-  checkIdIsValid,
-  idIsIvalidMessage,
-  requiredMissingFieldsMessage,
-  validadeRequiredFields,
-} from '../helpers/validators.js'
+  badRequest,
+  internalServerError,
+  successCreate,
+} from '../helpers/http.js'
 
 export class CreateTransactionController {
   constructor(createTransactionService) {
@@ -21,24 +15,9 @@ export class CreateTransactionController {
     try {
       const params = httpRequest.body
 
-      const requiredFields = ['user_id', 'name', 'amount', 'date', 'type']
+      await createTransactionSchema.parseAsync(params)
 
-      const { ok, missingField } = validadeRequiredFields(
-        params,
-        requiredFields,
-      )
-      if (!ok) return requiredMissingFieldsMessage(missingField)
-
-      const idIsValid = checkIdIsValid(params.user_id)
-      if (!idIsValid) return idIsIvalidMessage()
-
-      const amountIsValid = checkAmountIsValid(params.amount)
-      if (!amountIsValid) return checkValidCurrencyMessage()
-
-      const type = params.type.trim().toUpperCase()
-
-      const typeIsValid = checkTypeIsValid(type)
-      if (!typeIsValid) return checkRequiredTypeMessage()
+      const type = params.type
 
       const transaction = await this.createTransactionService.execute({
         ...params,
@@ -48,6 +27,12 @@ export class CreateTransactionController {
       console.log(transaction)
       return successCreate(transaction)
     } catch (error) {
+      if (error instanceof ZodError) {
+        return badRequest({
+          errorMessage: error.issues[0].message,
+        })
+      }
+
       console.error(error)
       return internalServerError()
     }
