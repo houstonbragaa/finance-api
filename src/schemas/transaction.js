@@ -22,8 +22,6 @@ export const createTransactionSchema = z.object({
     })
     .refine((value) => {
       return validator.isCurrency(value.toFixed(2), {
-        digits_after_decimal: [2],
-        allow_negatives: false,
         decimal_separator: '.',
       })
     }),
@@ -32,6 +30,6 @@ export const createTransactionSchema = z.object({
     offset: true,
   }),
   type: z.enum(['EARNING', 'EXPENSE', 'INVESTMENT'], {
-    error: 'type need to be Earning, Expense or Investment',
+    error: 'type need to be EARNING, EXPENSE or INVESTMENT',
   }),
 })
