@@ -3,6 +3,7 @@ import {
   idIsIvalidMessage,
   internalServerError,
   ok,
+  userNotFoundMessage,
 } from '../helpers/index.js'
 
 export class DeleteUserController {
@@ -24,7 +25,7 @@ export class DeleteUserController {
       console.log(deletedUser)
 
       if (deletedUser == undefined) {
-        return idIsIvalidMessage()
+        return userNotFoundMessage()
       }
 
       return ok(deletedUser)
