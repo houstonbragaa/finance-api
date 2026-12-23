@@ -1,26 +1,17 @@
-import { helperPostgres } from '../../../db/postgres/helpers.js'
+import { prisma } from '../../../../prisma/prisma.js'
 
 export class CreateUserRepository {
   async execute(params) {
-    await helperPostgres.query(
-      `
-      INSERT INTO users (id, first_name, last_name, email, password)
-      VALUES ($1, $2, $3, $4, $5)
-    `,
-      [
-        params.id,
-        params.first_name,
-        params.last_name,
-        params.email,
-        params.password,
-      ],
-    )
+    const user = await prisma.user.create({
+      data: {
+        id: params.id,
+        first_name: params.first_name,
+        last_name: params.last_name,
+        email: params.email,
+        password: params.password,
+      },
+    })
 
-    const createdUser = await helperPostgres.query(
-      'SELECT * FROM users WHERE id = $1',
-      [params.id],
-    )
-
-    return createdUser[0]
+    return user
   }
 }
