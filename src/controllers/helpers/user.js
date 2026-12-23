@@ -1,5 +1,5 @@
 import validator from 'validator'
-import { badRequest } from './http.js'
+import { badRequest, notFound } from './http.js'
 
 export const checkPasswordLength = (password) => password.length > 7
 
@@ -16,4 +16,9 @@ export const emailIsInvalidMessage = () =>
 export const emailIsAlreadyExistsMessage = (email) =>
   badRequest({
     errorMessage: `The e-mail ${email} already in use error!`,
+  })
+
+export const userNotFoundMessage = () =>
+  notFound({
+    errorMessage: 'User not found!',
   })
