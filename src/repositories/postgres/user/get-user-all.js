@@ -1,8 +1,7 @@
-import { helperPostgres } from '../../../db/postgres/helpers.js'
+import { prisma } from '../../../../prisma/prisma.js'
 
 export class GetUserAllRepository {
   async execute() {
-    const result = await helperPostgres.query('SELECT * FROM users')
-    return result
+    return await prisma.user.findMany({})
   }
 }
