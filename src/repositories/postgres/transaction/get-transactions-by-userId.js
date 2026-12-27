@@ -1,14 +1,13 @@
-import { helperPostgres } from '../../../db/postgres/helpers.js'
+import { prisma } from '../../../../prisma/prisma.js'
 
 export class GetTransactionsByUserIdRepository {
   async execute(userId) {
-    const transactions = await helperPostgres.query(
-      `
-      SELECT * FROM transactions WHERE user_id = $1
-    `,
-      [userId],
-    )
+    const transaction = await prisma.transaction.findMany({
+      where: {
+        user_id: userId,
+      },
+    })
 
-    return transactions
+    return transaction
   }
 }
