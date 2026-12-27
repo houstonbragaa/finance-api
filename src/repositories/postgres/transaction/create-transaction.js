@@ -1,23 +1,18 @@
-import { helperPostgres } from '../../../db/postgres/helpers.js'
+import { prisma } from '../../../../prisma/prisma.js'
 
 export class CreateTransactionRepository {
   async execute(params) {
-    const createdTransaction = await helperPostgres.query(
-      `
-        INSERT INTO transactions (id, user_id, name, amount, date, type)
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING * 
-      `,
-      [
-        params.id,
-        params.user_id,
-        params.name,
-        params.amount,
-        params.date,
-        params.type,
-      ],
-    )
+    const transaction = await prisma.transaction.create({
+      data: {
+        id: params.id,
+        user_id: params.user_id,
+        name: params.name,
+        amount: params.amount,
+        date: params.date,
+        type: params.type,
+      },
+    })
 
-    return createdTransaction[0]
+    return transaction
   }
 }
