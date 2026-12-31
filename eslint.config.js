@@ -12,4 +12,8 @@ export default defineConfig([
     //regras do eslint
     rules: {},
   },
+  {
+    files: ['**/*.test.js', '**/*.spec.js'],
+    languageOptions: { globals: globals.jest },
+  },
 ])
